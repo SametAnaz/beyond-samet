@@ -1,41 +1,37 @@
 .portrait {
+  display: flex;
+  width: 100%;
+  max-width: 410px;
+  gap: 0.6rem;
+}
+.frame {
   position: relative;
-  width: min(calc(100% - 14px), 400px);
-  margin: 0 14px 14px 0;
+  flex: 1;
+  aspect-ratio: 4/5;
+  min-width: 0;
+  background: var(--paper-sunken);
 }
-
-.portrait::before {
-  position: absolute;
-  inset: 14px -14px -14px 14px;
-  border: 1px solid color-mix(in srgb, var(--accent) 33%, var(--line));
-  border-radius: var(--radius-lg);
-  background: var(--accent-soft);
-  content: '';
-}
-
-.portraitFrame {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--bg-sunken);
-}
-
-.portraitImage {
-  border-radius: inherit;
+.frame img {
   object-fit: cover;
-  transition: transform 600ms var(--ease);
+  padding: 4px;
 }
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .portrait:hover .portraitImage {
-    transform: scale(1.04);
-  }
+.side {
+  display: flex;
+  writing-mode: vertical-rl;
 }
-
-@media (max-width: 820px) {
+.side > div {
+  width: 1.2rem;
+}
+.side span {
+  padding: 0.5rem 0;
+}
+.side > div::before,
+.side > div::after {
+  border-top: 0;
+  border-right: 1px solid;
+}
+@media (max-width: 650px) {
   .portrait {
-    width: min(calc(100% - 14px), 320px);
+    max-width: 320px;
   }
 }

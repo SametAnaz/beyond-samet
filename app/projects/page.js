@@ -1,3 +1,4 @@
+import { projects } from '@/lib/projects';
 import ProjectCards from '@/components/ProjectCards';
 import PageHeader from '@/components/PageHeader';
 import styles from '@/styles/pages/projects.module.css';
@@ -9,10 +10,12 @@ export default function ProjectsPage() {
   return (
     <section className={`container ${ui.pageStart} ${styles.page}`}>
       <PageHeader
-        kicker="Fikirden uygulamaya"
+        kicker="PAFTA · PROJELER"
         title="Projelerim"
         intro="Çözdüğüm problemler, teknik kararlar ve geliştirme süreçlerinden seçilmiş çalışmalar."
-      />
+      >
+        <span className={`${styles.count} ${ui.mono}`}>{projects.length} ADET</span>
+      </PageHeader>
       <hr className={ui.rule} />
       <ProjectCards heading="h2" />
     </section>

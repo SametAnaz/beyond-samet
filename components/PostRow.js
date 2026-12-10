@@ -1,49 +1,70 @@
 import Link from 'next/link';
-import { StaggerItem } from '@/components/motion/Stagger';
+import { StaggerItem } from './motion/Stagger';
+import { Stamp } from './Drafting';
 import styles from '@/styles/components/PostRow.module.css';
 import ui from '@/styles/components/ui.module.css';
 
 const dateFormat = new Intl.DateTimeFormat('tr-TR', {
-  day: 'numeric',
-  month: 'long',
+  day: '2-digit',
+  month: '2-digit',
   year: 'numeric',
   timeZone: 'Europe/Istanbul',
 });
 
-export default function PostRow({ post, as = 'article', heading: Heading = 'h2', showDetails = false }) {
-  const date = post.createdAt ? new Date(post.createdAt) : null;
-  const featured = showDetails && Boolean(post.featured);
-  const tags = showDetails ? post.tags : [];
-
+export function RevisionHeader() {
   return (
-    <StaggerItem
-      as={as}
-      className={`${styles.post} ${featured ? styles.featured : ''} ${tags.length ? styles.withTags : ''}`}
-    >
-      <Link href={`/blog/${post.slug}`} className={styles.postLink}>
-        <div className={`${styles.postMeta} ${ui.mono}`}>
-          {date && !Number.isNaN(date.getTime()) ? (
-            <time className={ui.mono} dateTime={date.toISOString()}>{dateFormat.format(date)}</time>
-          ) : (
-            <span>Tarih bilinmiyor</span>
-          )}
-          {showDetails && post.readingTime > 0 && <span>{post.readingTime} dk okuma</span>}
-          {showDetails && post.author && <span>{post.author}</span>}
+    <div className={`${styles.columns} ${styles.header} ${ui.label}`} aria-hidden="true">
+      <span>Rev</span>
+      <span>Tarih</span>
+      <span>Başlık</span>
+      <span>Süre</span>
+    </div>
+  );
+}
+
+export default function PostRow({
+  post,
+  revision,
+  as = 'article',
+  heading: Heading = 'h2',
+  showDetails = false,
+}) {
+  const date = post.createdAt && new Date(post.createdAt);
+  const duration = post.readingTime > 0 ? post.readingTime + ' dk' : '—';
+  return (
+    <StaggerItem as={as} className={styles.post}>
+      {showDetails && Boolean(post.featured) && (
+        <div className={styles.stamp}>
+          <Stamp>ÖNE ÇIKAN</Stamp>
         </div>
-        <div className={styles.postText}>
-          {featured && <p className={`${ui.kicker} ${styles.featuredLabel}`}>Öne çıkan</p>}
-          <Heading className={styles.postTitle}>{post.title}</Heading>
-          <p className={styles.postExcerpt}>{post.excerpt}</p>
+      )}
+      <Link href={`/blog/${post.slug}`} className={`${styles.columns} ${styles.row}`}>
+        <span className={styles.rev}>
+          <span className={styles.revLabel}>REV </span>
+          {String(revision).padStart(2, '0')}
+        </span>
+        {date && !Number.isNaN(date.getTime()) ? (
+          <time dateTime={date.toISOString()}>{dateFormat.format(date)}</time>
+        ) : (
+          <span>Tarih bilinmiyor</span>
+        )}
+        <div className={styles.copy}>
+          <Heading>{post.title}</Heading>
+          <p>{post.excerpt}</p>
+          {showDetails && post.author && <small>{post.author}</small>}
         </div>
-        <span className={styles.postArrow} aria-hidden="true"><span>→</span></span>
+        <span className={styles.duration}>
+          {duration}
+          <b aria-hidden="true"> →</b>
+        </span>
       </Link>
-      {tags.length > 0 && (
+      {showDetails && post.tags?.length > 0 && (
         <div className={styles.tags}>
-          <div className={styles.tagList}>
-            {tags.map(tag => (
-              <Link key={tag} href={`/blog?tag=${encodeURIComponent(tag)}`} className={ui.tag}>{tag}</Link>
-            ))}
-          </div>
+          {post.tags.map((tag) => (
+            <Link key={tag} className={ui.tag} href={`/blog?tag=${encodeURIComponent(tag)}`}>
+              {tag}
+            </Link>
+          ))}
         </div>
       )}
     </StaggerItem>

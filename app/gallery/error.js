@@ -11,7 +11,7 @@ export default function GalleryError({ reset }) {
       title="Galeri yüklenemedi"
       description="Görselleri şu anda getiremiyoruz."
     >
-      <button type="button" onClick={reset} className={`${ui.button} ${ui.ghost}`}>Tekrar dene</button>
+      <button type="button" onClick={reset} className={`${ui.button} ${ui.primary}`}>Tekrar dene →</button>
     </PageMessage>
   );
 }

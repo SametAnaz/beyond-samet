@@ -1,4 +1,4 @@
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
+import { Barlow_Condensed, IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google';
 import { siteUrl } from '@/lib/site';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -8,19 +8,23 @@ import Footer from './components/Footer';
 import '../styles/globals.css';
 import '../styles/admin.css';
 
-const display = Bricolage_Grotesque({
+const display = Barlow_Condensed({
+  weight: ['500', '600', '700'],
   subsets: ['latin', 'latin-ext'],
   display: 'swap',
   variable: '--font-display',
 });
 
-const body = Inter({
+const body = IBM_Plex_Sans({
+  weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
   subsets: ['latin', 'latin-ext'],
   display: 'swap',
   variable: '--font-body',
 });
 
-const mono = JetBrains_Mono({
+const mono = IBM_Plex_Mono({
+  weight: ['400', '500'],
   subsets: ['latin', 'latin-ext'],
   display: 'swap',
   variable: '--font-mono',

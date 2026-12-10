@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import PageHeader from '@/components/PageHeader';
 import styles from '@/styles/pages/contact.module.css';
+import { Callout, DrawnRule, SpecTable, Stamp } from '@/components/Drafting';
 import ui from '@/styles/components/ui.module.css';
 
 const channels = [
@@ -80,39 +81,29 @@ export default function ContactPage() {
   return (
     <div className={`container ${ui.pageStart} ${ui.pageEnd}`}>
       <PageHeader
-        kicker="İletişim"
+        kicker="PAFTA · İLETİŞİM"
         title="İletişime geç"
         intro="Proje teklifleri, iş birliği fırsatları veya herhangi bir soru için benimle iletişime geçebilirsiniz."
       />
-      <hr className={ui.rule} />
+      <DrawnRule />
       
       <div className={styles.contactGrid}>
         <section>
           <h2 className={styles.sectionTitle}>İletişim Bilgileri</h2>
-          <ul className={styles.contactList} role="list">
-            {channels.map(({ label, href, text, external }) => (
-              <li key={href} className={styles.contactItem}>
-                <span className={ui.mono}>{label}</span>
-                <a
-                  href={href}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noopener noreferrer' : undefined}
-                  className={`${ui.linkArrow} ${styles.contactLink}`}
-                >
-                  <span className={ui.linkLabel}>{text}</span>
-                  <span className={ui.linkIcon} aria-hidden="true">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <SpecTable rows={channels.map(({ label, href, text, external }) => [
+            label, <a key={href} href={href} target={external ? '_blank' : undefined}
+              rel={external ? 'noopener noreferrer' : undefined} className={ui.linkArrow}>
+              {text} <span aria-hidden="true">↗</span>
+            </a>
+          ])} />
         </section>
         
         <section>
           <h2 className={styles.sectionTitle}>Mesaj Gönder</h2>
           
-          <form onSubmit={handleSubmit} className={styles.form}>
+          <form onSubmit={handleSubmit} className={ui.paperForm}>
             <div className={ui.field}>
-              <label htmlFor="name" className={ui.mono}>İsim</label>
+              <label htmlFor="name" className={ui.label}>İsim</label>
               <input
                 type="text"
                 id="name"
@@ -126,7 +117,7 @@ export default function ContactPage() {
             </div>
             
             <div className={ui.field}>
-              <label htmlFor="email" className={ui.mono}>E-posta</label>
+              <label htmlFor="email" className={ui.label}>E-posta</label>
               <input
                 type="email"
                 id="email"
@@ -140,7 +131,7 @@ export default function ContactPage() {
             </div>
             
             <div className={ui.field}>
-              <label htmlFor="subject" className={ui.mono}>Konu</label>
+              <label htmlFor="subject" className={ui.label}>Konu</label>
               <input
                 type="text"
                 id="subject"
@@ -154,7 +145,7 @@ export default function ContactPage() {
             </div>
             
             <div className={ui.field}>
-              <label htmlFor="message" className={ui.mono}>Mesaj</label>
+              <label htmlFor="message" className={ui.label}>Mesaj</label>
               <textarea
                 id="message"
                 name="message"
@@ -170,21 +161,16 @@ export default function ContactPage() {
             <div>
               <div role="status" aria-live="polite" className={styles.message}>
                 {formStatus.submitted && (
-                  <p className={`${ui.status} ${formStatus.success ? ui.success : ui.error}`}>
-                    {formStatus.message}
-                  </p>
+                  formStatus.success ? <><Stamp>İLETİLDİ</Stamp><p>{formStatus.message}</p></> : <Callout>{formStatus.message}</Callout>
                 )}
               </div>
               <button
                 type="submit"
-                className={`${ui.button} ${ui.primary} ${styles.submitButton}`}
+                className={`${ui.button} ${ui.primary}`}
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
-                  <>
-                    Gönderiliyor…
-                    <span className={styles.loadingDots} aria-hidden="true"><i /><i /><i /></span>
-                  </>
+                  'Gönderiliyor…'
                 ) : (
                   <>Gönder <span className={ui.linkIcon} aria-hidden="true">→</span></>
                 )}

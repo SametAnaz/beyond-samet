@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ProjectLinks, ProjectTags } from '@/components/ProjectCards';
-import Reveal from '@/components/motion/Reveal';
+import { Corners, SpecTable, Note } from '@/components/Drafting';
 import PageHeader from '@/components/PageHeader';
 import { projects } from '@/lib/projects';
 import styles from '@/styles/pages/projects.module.css';
@@ -32,12 +32,15 @@ export default async function ProjectPage({ params }) {
 
       <div className={styles.detailHeader}>
         <PageHeader kicker={project.category} title={project.title} intro={project.description}>
-          <p className={ui.mono}>{project.role}</p>
-          <ProjectTags technologies={project.technologies} />
+          <SpecTable rows={[
+            ['Rol', project.role],
+            ['Teknoloji', <ProjectTags key="tags" technologies={project.technologies} />],
+          ]} />
         </PageHeader>
       </div>
 
       <div className={styles.media}>
+        <Corners />
         <Image
           src={project.image}
           alt={project.imageAlt}
@@ -49,11 +52,8 @@ export default async function ProjectPage({ params }) {
       </div>
 
       <div className={styles.detailSections}>
-        {sections.map(([title, copy]) => (
-          <Reveal as="section" className={styles.detailSection} key={title}>
-            <h2 className={ui.mono}>{title}</h2>
-            <p>{copy}</p>
-          </Reveal>
+        {sections.map(([title, copy], index) => (
+          <Note key={title} no={index + 1} title={title}>{copy}</Note>
         ))}
       </div>
 

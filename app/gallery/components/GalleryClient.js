@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion } from 'framer-motion';
+import { Corners, Dimension } from '@/components/Drafting';
 import { Stagger, StaggerItem } from '@/components/motion/Stagger';
-import { ease, useStaticMotion } from '@/components/motion/entrance';
 import styles from '@/styles/pages/gallery.module.css';
 import ui from '@/styles/components/ui.module.css';
 
@@ -17,21 +16,18 @@ function tileSizes(shape, index, count) {
   return `(max-width: 560px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) ${desktop}`;
 }
 
-const imageMotion = {
-  enter: direction => ({ opacity: 0, x: direction * 18, scale: direction ? 1 : .97 }),
-  visible: { opacity: 1, x: 0, scale: 1, transition: { duration: .24, ease } },
-  exit: direction => ({ opacity: 0, x: direction * -18, transition: { duration: .2, ease } }),
-};
+function frameNumber(index) {
+  return 'G-' + String(index + 1).padStart(2, '0');
+}
 
 function layout(image) {
   const ratio = (image.width || 600) / (image.height || 400);
-  return ratio < .9 ? 'portrait' : ratio <= 1.15 ? 'square' : 'landscape';
+  return ratio < 0.9 ? 'portrait' : ratio <= 1.15 ? 'square' : 'landscape';
 }
 
 export default function GalleryClient({ images }) {
   const [index, setIndex] = useState(null);
   const [direction, setDirection] = useState(0);
-  const reduced = useStaticMotion();
   const dialog = useRef(null);
   const trigger = useRef(null);
   const touch = useRef(null);
@@ -66,7 +62,7 @@ export default function GalleryClient({ images }) {
   function move(step) {
     if (images.length < 2) return;
     setDirection(step);
-    setIndex(current => (current + step + images.length) % images.length);
+    setIndex((current) => (current + step + images.length) % images.length);
   }
 
   function handleKeys(event) {
@@ -100,10 +96,14 @@ export default function GalleryClient({ images }) {
         {images.map((image, imageIndex) => {
           const shape = layout(image);
           return (
-            <StaggerItem key={image.id} className={`${styles.tile} ${styles[shape]}`}>
-              <button type="button"
+            <StaggerItem
+              key={image.id}
+              className={`${styles.tile} ${shape === 'landscape' ? styles.landscape : ''}`}
+            >
+              <button
+                type="button"
                 className={styles.tileButton}
-                onClick={event => open(event, imageIndex)}
+                onClick={(event) => open(event, imageIndex)}
                 aria-label={`${image.title || 'Görsel'}: büyüt`}
               >
                 <Image
@@ -114,7 +114,13 @@ export default function GalleryClient({ images }) {
                   sizes={tileSizes(shape, imageIndex, images.length)}
                   className={styles.image}
                 />
-                <span className={styles.imageCaption}>{image.title || 'Görsel'}</span>
+                <Corners />
+                <span className={`${styles.frameNumber} ${ui.mono}`}>
+                  {frameNumber(imageIndex)}
+                </span>
+                <span className={`${styles.imageCaption} ${ui.label}`}>
+                  {image.title || 'Görsel'}
+                </span>
               </button>
             </StaggerItem>
           );
@@ -126,39 +132,46 @@ export default function GalleryClient({ images }) {
           ref={dialog}
           className={styles.lightbox}
           aria-labelledby="gallery-image-title"
-          onCancel={event => { event.preventDefault(); close(); }}
-          onClick={event => { if (event.target === event.currentTarget) close(); }}
+          onCancel={(event) => {
+            event.preventDefault();
+            close();
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) close();
+          }}
           onKeyDown={handleKeys}
         >
-            <div
-              className={styles.lightboxContent}
-              onTouchStart={event => { touch.current = event.touches[0].clientX; }}
-              onTouchEnd={handleSwipe}
-              onTouchCancel={() => { touch.current = null; }}
-            >
+          <div
+            className={styles.lightboxContent}
+            onTouchStart={(event) => {
+              touch.current = event.touches[0].clientX;
+            }}
+            onTouchEnd={handleSwipe}
+            onTouchCancel={() => {
+              touch.current = null;
+            }}
+          >
             <div className={styles.lightboxBar}>
-              <p className={`${ui.mono} ${styles.counter}`} aria-live="polite">{index + 1} / {images.length}</p>
-              <button type="button" className={styles.control} onClick={close} aria-label="Kapat" autoFocus>×</button>
+              <button
+                type="button"
+                className={styles.control}
+                onClick={close}
+                aria-label="Kapat"
+                autoFocus
+              >
+                ×
+              </button>
             </div>
 
             <div className={styles.lightboxMedia}>
-              {reduced ? (
-                <div key={selected.id} className={styles.lightboxFrame}>{lightboxImage}</div>
-              ) : (
-                <AnimatePresence custom={direction}>
-                  <motion.div
-                    key={selected.id}
-                    className={styles.lightboxFrame}
-                    custom={direction}
-                    variants={imageMotion}
-                    initial="enter"
-                    animate="visible"
-                    exit="exit"
-                  >
-                    {lightboxImage}
-                  </motion.div>
-                </AnimatePresence>
-              )}
+              <div
+                key={selected.id}
+                className={styles.lightboxFrame}
+                data-direction={direction < 0 ? 'previous' : 'next'}
+              >
+                {lightboxImage}
+              </div>
+              <Corners />
               {images.length > 1 && (
                 <>
                   <button
@@ -166,20 +179,33 @@ export default function GalleryClient({ images }) {
                     className={`${styles.control} ${styles.previous}`}
                     onClick={() => move(-1)}
                     aria-label="Önceki görsel"
-                  >←</button>
+                  >
+                    ←
+                  </button>
                   <button
                     type="button"
                     className={`${styles.control} ${styles.next}`}
                     onClick={() => move(1)}
                     aria-label="Sonraki görsel"
-                  >→</button>
+                  >
+                    →
+                  </button>
                 </>
               )}
             </div>
 
-            <div className={styles.lightboxInfo}>
-              <h2 id="gallery-image-title">{selected.title || 'Görsel'}</h2>
-              {selected.description && <p>{selected.description}</p>}
+            <div>
+              {Number.isInteger(selected.width) && selected.width > 0 && (
+                <Dimension label={`GENİŞLİK ${selected.width} px`} />
+              )}
+              <div className={styles.lightboxInfo}>
+                <span className={ui.mono}>{frameNumber(index)}</span>
+                <h2 id="gallery-image-title">{selected.title || 'Görsel'}</h2>
+                <p>{selected.description}</p>
+                <span className={ui.mono} aria-live="polite">
+                  {index + 1} / {images.length}
+                </span>
+              </div>
             </div>
           </div>
         </dialog>

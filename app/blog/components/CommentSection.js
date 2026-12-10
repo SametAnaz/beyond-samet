@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Sheet } from '@/components/Drafting';
 import styles from '@/styles/blog/CommentSection.module.css';
 import ui from '@/styles/components/ui.module.css';
 
@@ -103,15 +104,12 @@ export default function CommentSection({ slug, initialComments = [] }) {
   };
 
   return (
-    <section className={styles.commentSection}>
-      <h2 className={styles.title}>
-        Yorumlar <span className={ui.mono}>({comments.length})</span>
-      </h2>
+    <Sheet no="02" title="Yorumlar" meta={String(comments.length)}>
       
       {/* Yorum Formu */}
-      <form onSubmit={handleSubmit} className={styles.commentForm}>
+      <form onSubmit={handleSubmit} className={ui.paperForm}>
         <div className={ui.field}>
-          <label htmlFor="name" className={ui.mono}>İsim *</label>
+          <label htmlFor="name" className={ui.label}>İsim *</label>
           <input
             type="text"
             id="name"
@@ -124,7 +122,7 @@ export default function CommentSection({ slug, initialComments = [] }) {
         </div>
         
         <div className={ui.field}>
-          <label htmlFor="email" className={ui.mono}>E-posta (isteğe bağlı)</label>
+          <label htmlFor="email" className={ui.label}>E-posta (isteğe bağlı)</label>
           <input
             type="email"
             id="email"
@@ -135,8 +133,8 @@ export default function CommentSection({ slug, initialComments = [] }) {
           />
         </div>
         
-        <div className={`${ui.field} ${styles.fullWidth}`}>
-          <label htmlFor="comment" className={ui.mono}>Yorum *</label>
+        <div className={ui.field}>
+          <label htmlFor="comment" className={ui.label}>Yorum *</label>
           <textarea
             id="comment"
             value={newComment}
@@ -148,7 +146,7 @@ export default function CommentSection({ slug, initialComments = [] }) {
           />
         </div>
         
-        <div className={styles.fullWidth}>
+        <div>
           <label className={styles.checkboxLabel}>
             <input
               type="checkbox"
@@ -162,7 +160,7 @@ export default function CommentSection({ slug, initialComments = [] }) {
           </label>
         </div>
         
-        <div className={styles.fullWidth}>
+        <div>
           <div className={styles.messages} aria-live="polite" role="status">
             {error && <p className={`${ui.status} ${ui.error}`}>{error}</p>}
             {success && <p className={`${ui.status} ${ui.success}`}>{success}</p>}
@@ -170,7 +168,7 @@ export default function CommentSection({ slug, initialComments = [] }) {
           <button
             type="submit"
             disabled={submitting || !userConsent}
-            className={`${ui.button} ${ui.primary} ${styles.submitButton}`}
+            className={`${ui.button} ${ui.primary}`}
           >
             {submitting ? 'Gönderiliyor...' : 'Yorum Gönder'}
             <span className={ui.linkIcon} aria-hidden="true">→</span>
@@ -183,21 +181,26 @@ export default function CommentSection({ slug, initialComments = [] }) {
         {comments.length === 0 ? (
           <p className={styles.noComments}>Henüz yorum yapılmamış. İlk yorumu siz yapın!</p>
         ) : (
-          comments.map((comment) => (
-            <div key={comment.id} className={`${styles.comment} ${ui.status}`}>
-              <div className={styles.commentHeader}>
-                <span className={styles.commentAuthor}>{comment.name}</span>
-                <span className={ui.mono}>
-                  {formatDate(comment.created_at)}
-                </span>
-              </div>
-              <p className={styles.commentContent}>
-                {comment.comment}
-              </p>
-            </div>
-          ))
+          comments.map(comment => <CommentRow key={comment.id} comment={comment} formatDate={formatDate} />)
         )}
       </div>
-    </section>
+    </Sheet>
+  );
+}
+
+function CommentRow({ comment, formatDate }) {
+  return (
+    <div className={styles.comment}>
+      <div className={styles.commentHeader}>
+        <strong>{comment.name}</strong>
+        <span className={ui.mono}>{formatDate(comment.created_at)}</span>
+      </div>
+      <p>{comment.comment}</p>
+      {comment.replies?.length > 0 && (
+        <div className={styles.replies}>{comment.replies.map(reply => (
+          <CommentRow key={reply.id} comment={reply} formatDate={formatDate} />
+        ))}</div>
+      )}
+    </div>
   );
 }

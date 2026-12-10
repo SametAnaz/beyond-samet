@@ -1,5 +1,6 @@
 import { getAllGalleryImages } from '@/lib/mysql-gallery';
 import GalleryClient from './components/GalleryClient';
+import { DataCells, DrawnRule } from '@/components/Drafting';
 import PageHeader from '@/components/PageHeader';
 import styles from '@/styles/pages/gallery.module.css';
 import ui from '@/styles/components/ui.module.css';
@@ -22,10 +23,10 @@ export default async function GalleryPage() {
 
   return (
     <div className={`container ${ui.pageStart} ${ui.pageEnd}`}>
-      <PageHeader kicker="Fotoğraflar" title="Galeri" intro="Projelerim ve katıldığım etkinliklerden kareler">
-        <p className={ui.mono}>{images.length} görsel</p>
+      <PageHeader kicker="PAFTA · GALERİ" title="Galeri" intro="Projelerim ve katıldığım etkinliklerden kareler">
+        <DataCells rows={[['Görsel', images.length]]} />
       </PageHeader>
-      <hr className={ui.rule} />
+      <DrawnRule />
 
       {images.length === 0 ? (
         <section className={styles.emptyState}>

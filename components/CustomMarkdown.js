@@ -6,7 +6,6 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeUnwrapImages from 'rehype-unwrap-images';
-import 'highlight.js/styles/night-owl.css';
 import styles from '@/styles/blog/post.module.css';
 import Link from 'next/link';
 import OptimizedImage from './OptimizedImage';
@@ -38,7 +37,11 @@ function parseImageTitle(title) {
     }
 
     let value = rawValue;
-    try { value = decodeURIComponent(rawValue.replace(/\+/g, '%20')); } catch { /* Geçersiz URI metnini olduğu gibi göster. */ }
+    try {
+      value = decodeURIComponent(rawValue.replace(/\+/g, '%20'));
+    } catch {
+      /* Geçersiz URI metnini olduğu gibi göster. */
+    }
     accumulator[key] = value;
     return accumulator;
   }, {});
@@ -58,9 +61,10 @@ function getImagePresentation(widthValue) {
   if (normalizedWidth.endsWith('%')) {
     const percent = Number.parseFloat(normalizedWidth);
     const fallbackWidth = IMAGE_SIZE_MAP.md.width;
-    const computedWidth = Number.isFinite(percent) && percent > 0
-      ? Math.round((fallbackWidth * percent) / 100)
-      : fallbackWidth;
+    const computedWidth =
+      Number.isFinite(percent) && percent > 0
+        ? Math.round((fallbackWidth * percent) / 100)
+        : fallbackWidth;
 
     return {
       width: computedWidth,
@@ -92,7 +96,7 @@ function getImagePresentation(widthValue) {
   };
 }
 
-const CustomMarkdown = ({ content }) => {
+const CustomMarkdown = ({ content, Corners, Rule }) => {
   // Özel bileşenler
   const customComponents = {
     // Başlıklar için özel bileşen
@@ -111,11 +115,7 @@ const CustomMarkdown = ({ content }) => {
       const caption = metadata.caption || '';
       const containerStyle = {
         ...(dimensions.containerStyle || {}),
-        margin: align === 'left'
-          ? '0 auto 0 0'
-          : align === 'right'
-            ? '0 0 0 auto'
-            : '0 auto',
+        margin: align === 'left' ? '0 auto 0 0' : align === 'right' ? '0 0 0 auto' : '0 auto',
       };
 
       return (
@@ -124,16 +124,18 @@ const CustomMarkdown = ({ content }) => {
           role="figure"
           aria-label={caption || alt || 'Blog görseli'}
         >
-          <OptimizedImage
-            src={src}
-            alt={alt || caption || ''}
-            width={dimensions.width}
-            height={dimensions.height}
-            containerClassName={styles.markdownFigureImage}
-            containerStyle={containerStyle}
-            imageClassName={styles.markdownFigureImageElement}
-            {...props}
-          />
+          <span className={styles.markdownFrame} style={containerStyle}>
+            <OptimizedImage
+              src={src}
+              alt={alt || caption || ''}
+              width={dimensions.width}
+              height={dimensions.height}
+              containerClassName={styles.markdownFigureImage}
+              imageClassName={styles.markdownFigureImageElement}
+              {...props}
+            />
+            {Corners && <Corners />}
+          </span>
           {caption && <span className={styles.markdownFigureCaption}>{caption}</span>}
         </span>
       );
@@ -146,16 +148,17 @@ const CustomMarkdown = ({ content }) => {
     a: ({ node, ...props }) => {
       const href = props.href || '#';
       // Check if it's an external link
-      const siteHost = new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://sametanaz.space').hostname;
+      const siteHost = new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://sametanaz.space')
+        .hostname;
       const isExternal = /^https?:/.test(href) && new URL(href).hostname !== siteHost;
-      
+
       return isExternal ? (
-        <a 
-          href={href} 
-          className={styles.link} 
-          target="_blank" 
-          rel="noopener noreferrer" 
-          {...props} 
+        <a
+          href={href}
+          className={styles.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          {...props}
         />
       ) : (
         <Link href={href} className={styles.link} {...props} />
@@ -168,10 +171,9 @@ const CustomMarkdown = ({ content }) => {
     li: ({ node, ...props }) => <li className={styles.listItem} {...props} />,
 
     // Blockquote için özel bileşen
-    blockquote: ({ node, ...props }) => (
-      <blockquote className={styles.blockquote} {...props} />
-    ),
+    blockquote: ({ node, ...props }) => <blockquote className={styles.blockquote} {...props} />,
 
+    hr: Rule,
     table: ({ node, ...props }) => (
       <div className={styles.tableScroll} role="region" aria-label="Tablo" tabIndex={0}>
         <table {...props} />
@@ -181,7 +183,10 @@ const CustomMarkdown = ({ content }) => {
     // Blok düzeni pre içinde kalır; code tek başına satır içi kodu gösterir.
     pre: CodeBlock,
     code: ({ node, isBlock = false, className, children, ...props }) => (
-      <code className={`${className || ''} ${isBlock ? styles.code : styles.inlineCode}`.trim()} {...props}>
+      <code
+        className={`${className || ''} ${isBlock ? styles.code : styles.inlineCode}`.trim()}
+        {...props}
+      >
         {children}
       </code>
     ),

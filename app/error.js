@@ -11,7 +11,7 @@ export default function ErrorPage({ reset }) {
       title="Sayfa şu anda yüklenemiyor"
       description="Geçici bir sorun oluştu. Lütfen tekrar deneyin."
     >
-      <button type="button" onClick={reset} className={`${ui.button} ${ui.ghost}`}>Tekrar dene</button>
+      <button type="button" onClick={reset} className={`${ui.button} ${ui.primary}`}>Tekrar dene →</button>
     </PageMessage>
   );
 }

@@ -11,3 +11,7 @@ export const socialLinks = [
   { href: 'https://github.com/SametAnaz', label: 'GitHub' },
   { href: 'https://www.linkedin.com/in/samet-anaz-995349291/', label: 'LinkedIn' },
 ];
+
+export function currentPage(pathname) {
+  return pageLinks.find(({ href }) => pathname === href || (href !== '/' && pathname?.startsWith(href + '/')));
+}

@@ -1,57 +1,49 @@
 import Link from 'next/link';
-import styles from '@/styles/components/Footer.module.css';
-import ui from '@/styles/components/ui.module.css';
+import FooterPage from './FooterPage';
 import { pageLinks, socialLinks } from './navigation';
+import styles from '@/styles/components/Footer.module.css';
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
+  const year = new Date().getFullYear();
   return (
     <footer className={styles.footer}>
-      <div className="container">
-        <h2 className={styles.title}>Beyond Samet.</h2>
-
-        <div className={styles.top}>
-          <p className={styles.description}>
-            Bilgisayar Mühendisliği öğrencisi, yazılım geliştirici ve teknoloji meraklısı
-          </p>
-
-          <div className={styles.links}>
-            <div>
-              <h3 className={ui.mono}>Sayfalar</h3>
-              <ul>
-                {pageLinks.map(({ href, label }) => (
-                  <li key={href}>
-                    <Link href={href} className={ui.linkArrow}>
-                      <span className={ui.linkLabel}>{label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h3 className={ui.mono}>Sosyal</h3>
-              <ul>
-                {socialLinks.map(({ href, label }) => (
-                  <li key={href}>
-                    <a href={href} className={ui.linkArrow} target="_blank" rel="noopener noreferrer">
-                      <span className={ui.linkLabel}>{label}</span>
-                      <span className={ui.linkIcon} aria-hidden="true">↗</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+      <div className={`container ${styles.block}`}>
+        <div className={styles.brand}>
+          <h2>Beyond Samet</h2>
+          <p>Bilgisayar Mühendisliği öğrencisi, yazılım geliştirici ve teknoloji meraklısı</p>
         </div>
-
+        <dl className={styles.fields}>
+          {[
+            ['Çizen', 'Samet Anaz'],
+            ['Tarih', year],
+            ['Pafta', <FooterPage key="page" />],
+            ['Ölçek', '1:1'],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className={styles.links}>
+          <h3>Sayfalar</h3>
+          {pageLinks.map((link) => (
+            <Link key={link.href} href={link.href}>
+              {link.label}
+            </Link>
+          ))}
+        </div>
+        <div className={styles.links}>
+          <h3>Bağlantılar</h3>
+          {socialLinks.map((link) => (
+            <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label} ↗
+            </a>
+          ))}
+        </div>
         <div className={styles.bottom}>
-          <p className={ui.mono}>&copy; {currentYear} Samet Anaz. Tüm hakları saklıdır.</p>
-          <a href="#top" className={`${ui.linkArrow} ${ui.linkUp}`}>
-            <span className={ui.linkLabel}>Yukarı dön</span>
-            <span className={ui.linkIcon} aria-hidden="true">↑</span>
-          </a>
+          <small>© {year} Samet Anaz. Tüm hakları saklıdır.</small>
+          <a href="#top">YUKARI DÖN ↑</a>
         </div>
       </div>
     </footer>

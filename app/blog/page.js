@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { listPosts, getPublishedTags } from '@/lib/posts-query';
 import Pagination from '@/app/components/Pagination';
+import { DataCells, DrawnRule } from '@/components/Drafting';
 import PageHeader from '@/components/PageHeader';
-import PostRow from '@/components/PostRow';
+import PostRow, { RevisionHeader } from '@/components/PostRow';
 import { Stagger } from '@/components/motion/Stagger';
 import styles from '@/styles/pages/blog.module.css';
 import ui from '@/styles/components/ui.module.css';
@@ -18,14 +19,14 @@ export default async function BlogPage({ searchParams }) {
 
   return (
     <div className={`container ${ui.pageStart} ${ui.pageEnd}`}>
-      <PageHeader kicker="Yazılar" title="Blog" intro="Yazılım geliştirme, projelerim ve teknoloji hakkında yazılarım">
-        <p className={ui.mono}>{pagination.totalPosts} yazı · {pagination.currentPage}/{pagination.totalPages} sayfa</p>
+      <PageHeader kicker="PAFTA · BLOG" title="Blog" intro="Yazılım geliştirme, projelerim ve teknoloji hakkında yazılarım">
+        <DataCells rows={[['Yazı', pagination.totalPosts], ['Sayfa', pagination.currentPage + ' / ' + pagination.totalPages]]} />
       </PageHeader>
-      <hr className={ui.rule} />
+      <DrawnRule />
 
       <form action="/blog" className={styles.searchForm} role="search">
         <div className={ui.field}>
-          <label htmlFor="blog-query" className={ui.mono}>Yazılarda ara</label>
+          <label htmlFor="blog-query" className={ui.label}>Yazılarda ara</label>
           <input
             type="search"
             id="blog-query"
@@ -37,13 +38,13 @@ export default async function BlogPage({ searchParams }) {
           />
         </div>
         <div className={ui.field}>
-          <label htmlFor="blog-tag" className={ui.mono}>Etiket</label>
+          <label htmlFor="blog-tag" className={ui.label}>Etiket</label>
           <select id="blog-tag" name="tag" defaultValue={tag} className={ui.input}>
             <option value="">Tüm etiketler</option>
             {tags.map(value => <option key={value} value={value}>{value}</option>)}
           </select>
         </div>
-        <button type="submit" className={`${ui.button} ${ui.ghost}`}>Ara</button>
+        <button type="submit" className={`${ui.button} ${ui.primary}`}>Ara <span className={ui.linkIcon} aria-hidden="true">→</span></button>
         {(query || tag) && (
           <Link href="/blog" className={ui.linkArrow}>
             <span className={ui.linkLabel}>Filtreleri temizle</span>
@@ -51,9 +52,10 @@ export default async function BlogPage({ searchParams }) {
         )}
       </form>
 
+      <RevisionHeader />
       {posts.length > 0 ? (
         <Stagger key={JSON.stringify([query, tag, pagination.currentPage])}>
-          {posts.map(post => <PostRow key={post.id} post={post} showDetails />)}
+          {posts.map((post, i) => <PostRow revision={pagination.totalPosts - (pagination.currentPage - 1) * 5 - i} key={post.id} post={post} showDetails />)}
         </Stagger>
       ) : (
         <section className={styles.emptyState}>

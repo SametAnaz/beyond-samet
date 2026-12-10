@@ -11,7 +11,7 @@ export default function BlogError({ reset }) {
       title="Yazılar şu anda yüklenemiyor"
       description="Bağlantıda bir sorun oluştu. Biraz sonra tekrar deneyebilirsiniz."
     >
-      <button type="button" onClick={reset} className={`${ui.button} ${ui.ghost}`}>Tekrar dene</button>
+      <button type="button" onClick={reset} className={`${ui.button} ${ui.primary}`}>Tekrar dene →</button>
     </PageMessage>
   );
 }

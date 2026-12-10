@@ -1,43 +1,13 @@
-'use client';
+import Reveal from './Reveal';
+import ui from '@/styles/components/ui.module.css';
 
-import { motion } from 'framer-motion';
-import { rise, useMotionReady, useStaticMotion, viewport } from './entrance';
-
-const group = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.07 } },
-};
-
-export function Stagger({ children, as = 'div', ...props }) {
-  const isStatic = useStaticMotion();
-  const Element = motion[as];
-
+export function Stagger({ children, as: Element = 'div', className = '', ...props }) {
   return (
-    <Element
-      {...props}
-      variants={group}
-      initial={isStatic ? false : 'hidden'}
-      whileInView={isStatic ? undefined : 'visible'}
-      viewport={viewport}
-    >
+    <Element className={`${ui.sequence} ${className}`} {...props}>
       {children}
     </Element>
   );
 }
-
-export function StaggerItem({ children, as = 'div', className = '', ...props }) {
-  const isStatic = useStaticMotion();
-  const motionReady = useMotionReady();
-  const Element = motion[as];
-
-  return (
-    <Element
-      {...props}
-      className={`motionEntrance ${className}`}
-      data-motion-ready={motionReady || undefined}
-      variants={isStatic ? undefined : rise}
-    >
-      {children}
-    </Element>
-  );
+export function StaggerItem(props) {
+  return <Reveal {...props} />;
 }

@@ -4,6 +4,7 @@ import { getPublishedPost, relatedPosts } from '@/lib/posts-query';
 import { pool } from '@/lib/mysql';
 import { readingMinutes } from '@/lib/post-utils';
 import { siteUrl } from '@/lib/site';
+import { DataCells, DrawnRule } from '@/components/Drafting';
 import SplitText from '@/components/motion/SplitText';
 import styles from '@/styles/blog/post.module.css';
 import ui from '@/styles/components/ui.module.css';
@@ -34,14 +35,13 @@ export default async function BlogPost({ params }) {
           <span className={ui.linkLabel}>Tüm yazılar</span>
         </Link>
         <header className={`${ui.pageHeader} ${styles.header}`}>
-          <p className={`${ui.mono} ${styles.meta}`}>
-            <time className={ui.mono} dateTime={new Date(post.createdAt).toISOString()}>
-              {new Date(post.createdAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
-            </time>
-            <span>{post.readingTime || readingMinutes(post.content)} dk okuma</span>
-            <span>{post.author}</span>
-          </p>
-          <SplitText className={`${ui.pageTitle} ${styles.title}`}>{post.title}</SplitText>
+          <p className={ui.kicker}>PAFTA · BLOG</p>
+          <DataCells rows={[
+            ['Tarih', <time key="tarih" dateTime={new Date(post.createdAt).toISOString()}>{new Date(post.createdAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul' })}</time>],
+            ['Süre', (post.readingTime || readingMinutes(post.content)) + ' dk okuma'],
+            ['Yazar', post.author],
+          ]} />
+          <SplitText className={`${ui.pageTitle} ${styles.title} ${post.title.length > 60 ? styles.longTitle : ''}`}>{post.title}</SplitText>
           {post.tags.length > 0 && (
             <ul className={styles.tags} role="list">
               {post.tags.map(tag => (
@@ -50,10 +50,10 @@ export default async function BlogPost({ params }) {
             </ul>
           )}
         </header>
-        <hr className={ui.rule} />
+        <DrawnRule />
         <PostContent post={{ content: post.content }} />
       </article>
-      <div className={styles.discussion}>
+      <div>
         {related.length > 0 && (
           <aside className={styles.relatedPosts}>
             <h2>İlgili yazılar</h2>
