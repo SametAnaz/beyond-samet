@@ -1,4 +1,17 @@
 'use client';
+
+import PageMessage from './components/PageMessage';
+import ui from '@/styles/components/ui.module.css';
+
 export default function ErrorPage({ reset }) {
-  return <section className="page-message" role="alert"><h1>Sayfa şu anda yüklenemiyor</h1><p>Geçici bir sorun oluştu. Lütfen tekrar deneyin.</p><button onClick={reset}>Tekrar dene</button></section>;
+  return (
+    <PageMessage
+      role="alert"
+      label="Hata"
+      title="Sayfa şu anda yüklenemiyor"
+      description="Geçici bir sorun oluştu. Lütfen tekrar deneyin."
+    >
+      <button type="button" onClick={reset} className={`${ui.button} ${ui.ghost}`}>Tekrar dene</button>
+    </PageMessage>
+  );
 }

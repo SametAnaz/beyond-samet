@@ -1,97 +1,64 @@
 .pagination {
-  margin: 3rem 0;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
-}
-
-.paginationControls {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  gap: .45rem;
+  margin-top: clamp(1.5rem, 5vw, 3.5rem);
 }
 
 .pageNumbers {
   display: flex;
-  align-items: center;
-  gap: 0.25rem;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem;
 }
 
-.pageLink {
+.pageLink,
+.navButton,
+.ellipsis {
   display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
-  min-width: 2.5rem;
-  height: 2.5rem;
-  padding: 0 0.5rem;
-  border-radius: 4px;
-  font-weight: 500;
-  color: var(--text-primary);
-  text-decoration: none;
-  background-color: var(--bg-secondary);
-  transition: all 0.2s ease;
 }
 
-.pageLink:hover {
-  background-color: var(--bg-hover);
+.pageLink,
+.navButton {
+  gap: .45rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  transition: color 200ms var(--ease);
+}
+
+.pageLink { padding-inline: .2rem; }
+.navButton { padding-inline: .7rem; }
+
+.pageLink:not(.active):is(:hover, :focus-visible),
+.navButton[href]:is(:hover, :focus-visible) {
+  color: var(--accent-text);
 }
 
 .pageLink.active {
-  background-color: var(--accent-color);
-  color: white;
-}
-
-.navButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 2.5rem;
-  padding: 0 1rem;
-  border-radius: 4px;
-  font-weight: 500;
-  color: var(--text-primary);
-  text-decoration: none;
-  background-color: var(--bg-secondary);
-  transition: all 0.2s ease;
-}
-
-.navButton:hover:not(.disabled) {
-  background-color: var(--bg-hover);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .navButton.disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  color: var(--text-meta);
 }
 
 .ellipsis {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.5rem;
-  height: 2.5rem;
-  color: var(--text-secondary);
+  min-width: 1.25rem;
 }
 
-.pageInfo {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
+@media (max-width: 620px) {
+  .pagination {
+    display: grid;
+    grid-template-columns: auto minmax(0, max-content) auto;
+  }
 }
-
-@media (max-width: 600px) {
-  .paginationControls {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  
-  .pageLink, .navButton {
-    min-width: 2.25rem;
-    height: 2.25rem;
-    font-size: 0.9rem;
-  }
-  
-  .navButton {
-    padding: 0 0.75rem;
-  }
-} 

@@ -1,88 +1,68 @@
 .footer {
-  background:
-    radial-gradient(circle at 12% -20%, rgba(84, 191, 218, 0.16), transparent 36%),
-    linear-gradient(180deg, var(--bg-secondary), var(--bg-primary));
-  padding: 3rem 0 1.5rem;
-  margin-top: 4rem;
-  border-top: 1px solid var(--border-color);
-}
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
-
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-  margin-bottom: 2rem;
-}
-
-.brand {
-  flex: 1;
-  min-width: 250px;
+  margin-top: var(--section);
+  padding-block: clamp(2.75rem, 7vw, 5rem) 1rem;
+  border-top: 1px solid var(--line);
 }
 
 .title {
-  font-size: 1.45rem;
-  letter-spacing: -0.02em;
-  margin-bottom: 0.5rem;
-  color: var(--text-primary);
+  margin: 0 0 clamp(1.5rem, 4vw, 3rem);
+  color: color-mix(in srgb, var(--text) 76%, var(--bg));
+  font-size: clamp(2.5rem, 10vw, 7rem);
+  line-height: .98;
+  text-wrap: wrap;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 2rem clamp(2rem, 6vw, 5rem);
+  padding-bottom: clamp(2rem, 5vw, 4rem);
 }
 
 .description {
-  color: var(--text-secondary);
-  max-width: 360px;
+  max-width: 34ch;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1.0625rem;
   line-height: 1.7;
 }
 
-.linksSection {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3rem;
+.links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
 }
 
-.linkGroup {
-  min-width: 120px;
-}
-
-.linkTitle {
-  font-size: 1rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-  color: var(--text-primary);
-}
-
-.linkList {
+.links ul {
   list-style: none;
-  padding: 0;
-  margin: 0;
 }
 
-.linkList li {
-  margin-bottom: 0.5rem;
+.links a {
+  color: var(--text-muted);
+  font-weight: 500;
+  transition: color 200ms var(--ease);
 }
 
-.linkList li a {
-  display: inline-flex;
-  padding: 0.2rem 0;
-  text-decoration: none;
-  color: var(--text-secondary);
-  border-bottom: 1px solid transparent;
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.linkList li a:hover {
-  color: var(--text-primary);
-  border-color: var(--accent-color);
+.links a:is(:hover, :focus-visible) {
+  color: var(--text);
 }
 
 .bottom {
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border-color);
-  text-align: center;
-  color: var(--text-tertiary);
-  font-size: 0.875rem;
-} 
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  padding-top: .85rem;
+  border-top: 1px solid var(--line);
+}
+
+.bottom p {
+  margin: 0;
+}
+
+@media (max-width: 650px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

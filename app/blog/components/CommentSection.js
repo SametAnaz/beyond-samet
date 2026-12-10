@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import styles from '../../../styles/blog/CommentSection.module.css';
+import styles from '@/styles/blog/CommentSection.module.css';
+import ui from '@/styles/components/ui.module.css';
 
 export default function CommentSection({ slug, initialComments = [] }) {
   const [comments, setComments] = useState(initialComments);
@@ -96,18 +97,21 @@ export default function CommentSection({ slug, initialComments = [] }) {
       month: 'long',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      timeZone: 'Europe/Istanbul',
     });
   };
 
   return (
-    <div className={styles.commentSection}>
-      <h3 className={styles.title}>Yorumlar ({comments.length})</h3>
+    <section className={styles.commentSection}>
+      <h2 className={styles.title}>
+        Yorumlar <span className={ui.mono}>({comments.length})</span>
+      </h2>
       
       {/* Yorum Formu */}
       <form onSubmit={handleSubmit} className={styles.commentForm}>
-        <div className={styles.formGroup}>
-          <label htmlFor="name">İsim *</label>
+        <div className={ui.field}>
+          <label htmlFor="name" className={ui.mono}>İsim *</label>
           <input
             type="text"
             id="name"
@@ -115,24 +119,24 @@ export default function CommentSection({ slug, initialComments = [] }) {
             onChange={(e) => setName(e.target.value)}
             placeholder="Adınız"
             required
-            className={styles.input}
+            className={ui.input}
           />
         </div>
         
-        <div className={styles.formGroup}>
-          <label htmlFor="email">E-posta (isteğe bağlı)</label>
+        <div className={ui.field}>
+          <label htmlFor="email" className={ui.mono}>E-posta (isteğe bağlı)</label>
           <input
             type="email"
             id="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="E-posta adresiniz"
-            className={styles.input}
+            className={ui.input}
           />
         </div>
         
-        <div className={styles.formGroup}>
-          <label htmlFor="comment">Yorum *</label>
+        <div className={`${ui.field} ${styles.fullWidth}`}>
+          <label htmlFor="comment" className={ui.mono}>Yorum *</label>
           <textarea
             id="comment"
             value={newComment}
@@ -140,11 +144,11 @@ export default function CommentSection({ slug, initialComments = [] }) {
             placeholder="Yorumunuzu yazın..."
             rows="4"
             required
-            className={styles.textarea}
+            className={`${ui.input} ${ui.textarea}`}
           />
         </div>
         
-        <div className={styles.checkboxGroup}>
+        <div className={styles.fullWidth}>
           <label className={styles.checkboxLabel}>
             <input
               type="checkbox"
@@ -152,22 +156,26 @@ export default function CommentSection({ slug, initialComments = [] }) {
               onChange={(e) => setUserConsent(e.target.checked)}
               className={styles.checkbox}
             />
-            <span className={styles.checkboxText}>
+            <span>
               Kişisel verilerimin bu yorum sistemi için işlenmesine onay veriyorum.
             </span>
           </label>
         </div>
         
-        {error && <div className={styles.error}>{error}</div>}
-        {success && <div className={styles.success}>{success}</div>}
-        
-        <button 
-          type="submit" 
-          disabled={submitting || !userConsent}
-          className={styles.submitButton}
-        >
-          {submitting ? 'Gönderiliyor...' : 'Yorum Gönder'}
-        </button>
+        <div className={styles.fullWidth}>
+          <div className={styles.messages} aria-live="polite" role="status">
+            {error && <p className={`${ui.status} ${ui.error}`}>{error}</p>}
+            {success && <p className={`${ui.status} ${ui.success}`}>{success}</p>}
+          </div>
+          <button
+            type="submit"
+            disabled={submitting || !userConsent}
+            className={`${ui.button} ${ui.primary} ${styles.submitButton}`}
+          >
+            {submitting ? 'Gönderiliyor...' : 'Yorum Gönder'}
+            <span className={ui.linkIcon} aria-hidden="true">→</span>
+          </button>
+        </div>
       </form>
       
       {/* Yorumlar Listesi */}
@@ -176,20 +184,20 @@ export default function CommentSection({ slug, initialComments = [] }) {
           <p className={styles.noComments}>Henüz yorum yapılmamış. İlk yorumu siz yapın!</p>
         ) : (
           comments.map((comment) => (
-            <div key={comment.id} className={styles.comment}>
+            <div key={comment.id} className={`${styles.comment} ${ui.status}`}>
               <div className={styles.commentHeader}>
                 <span className={styles.commentAuthor}>{comment.name}</span>
-                <span className={styles.commentDate}>
+                <span className={ui.mono}>
                   {formatDate(comment.created_at)}
                 </span>
               </div>
-              <div className={styles.commentContent}>
+              <p className={styles.commentContent}>
                 {comment.comment}
-              </div>
+              </p>
             </div>
           ))
         )}
       </div>
-    </div>
+    </section>
   );
 }

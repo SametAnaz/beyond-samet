@@ -1,11 +1,11 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import styles from '@/styles/components/Pagination.module.css';
+import ui from '@/styles/components/ui.module.css';
 
 export default function Pagination({ totalItems, itemsPerPage, currentPage, path }) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   
   // Calculate total pages
@@ -66,51 +66,43 @@ export default function Pagination({ totalItems, itemsPerPage, currentPage, path
   };
   
   return (
-    <div className={styles.pagination}>
-      <div className={styles.paginationControls}>
-        {/* Previous Page Button */}
-        {currentPage > 1 ? (
-          <Link href={createPageURL(currentPage - 1)} className={styles.navButton}>
-            &laquo; Önceki
-          </Link>
-        ) : (
-          <span className={`${styles.navButton} ${styles.disabled}`}>
-            &laquo; Önceki
-          </span>
-        )}
-        
-        {/* Page Numbers */}
-        <div className={styles.pageNumbers}>
-          {getPageNumbers().map((page, index) => (
-            page === '...' ? (
-              <span key={`ellipsis-${index}`} className={styles.ellipsis}>...</span>
-            ) : (
-              <Link
-                key={`page-${page}`}
-                href={createPageURL(page)}
-                className={`${styles.pageLink} ${page === currentPage ? styles.active : ''}`}
-              >
-                {page}
-              </Link>
-            )
-          ))}
-        </div>
-        
-        {/* Next Page Button */}
-        {currentPage < totalPages ? (
-          <Link href={createPageURL(currentPage + 1)} className={styles.navButton}>
-            Sonraki &raquo;
-          </Link>
-        ) : (
-          <span className={`${styles.navButton} ${styles.disabled}`}>
-            Sonraki &raquo;
-          </span>
-        )}
+    <nav aria-label="Yazı sayfaları" className={`${styles.pagination} ${ui.mono}`}>
+      {currentPage > 1 ? (
+        <Link href={createPageURL(currentPage - 1)} className={styles.navButton}>
+          <span aria-hidden="true">←</span> Önceki
+        </Link>
+      ) : (
+        <span aria-disabled="true" className={`${styles.navButton} ${styles.disabled}`}>
+          <span aria-hidden="true">←</span> Önceki
+        </span>
+      )}
+
+      <div className={styles.pageNumbers}>
+        {getPageNumbers().map((page, index) => (
+          page === '...' ? (
+            <span key={`ellipsis-${index}`} className={styles.ellipsis} aria-hidden="true">…</span>
+          ) : (
+            <Link
+              key={`page-${page}`}
+              href={createPageURL(page)}
+              aria-current={page === currentPage ? 'page' : undefined}
+              className={`${styles.pageLink} ${page === currentPage ? styles.active : ''}`}
+            >
+              {page}
+            </Link>
+          )
+        ))}
       </div>
-      
-      <div className={styles.pageInfo}>
-        Toplam {totalItems} blog yazısı ({currentPage}/{totalPages} sayfa)
-      </div>
-    </div>
+
+      {currentPage < totalPages ? (
+        <Link href={createPageURL(currentPage + 1)} className={styles.navButton}>
+          Sonraki <span aria-hidden="true">→</span>
+        </Link>
+      ) : (
+        <span aria-disabled="true" className={`${styles.navButton} ${styles.disabled}`}>
+          Sonraki <span aria-hidden="true">→</span>
+        </span>
+      )}
+    </nav>
   );
-} 
+}

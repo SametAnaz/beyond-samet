@@ -1,10 +1,76 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import Reveal from '@/components/motion/Reveal';
 import { projects } from '@/lib/projects';
 import styles from '@/styles/pages/projects.module.css';
-export default function ProjectCards() {
-  return <div className={styles.grid}>{projects.map(project => <article key={project.slug} className={styles.card}>
-    <Link href={`/projects/${project.slug}`} className={styles.imageLink}><Image src={project.image} alt={project.imageAlt} width={760} height={460} sizes="(max-width: 700px) 92vw, 380px" className={styles.image} /></Link>
-    <div className={styles.cardBody}><p className={styles.category}>{project.category}</p><h3><Link href={`/projects/${project.slug}`}>{project.title}</Link></h3><p>{project.description}</p><ul className={styles.tags} aria-label="Teknolojiler">{project.technologies.map(tech => <li key={tech}>{tech}</li>)}</ul><div className={styles.links}><Link href={`/projects/${project.slug}`}>Projeyi incele →</Link>{project.github && <a href={project.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}{project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer">Demo ↗</a>}</div></div>
-  </article>)}</div>;
+import ui from '@/styles/components/ui.module.css';
+
+export function ProjectTags({ technologies, label }) {
+  return (
+    <ul className={styles.tags} role="list" aria-label={label}>
+      {technologies.map(technology => (
+        <li className={ui.tag} key={technology}>{technology}</li>
+      ))}
+    </ul>
+  );
+}
+
+export function ProjectLinks({ project, href, label }) {
+  return (
+    <div className={styles.links}>
+      <Link href={href} className={ui.linkArrow}>
+        <span className={ui.linkLabel}>{label}</span>
+        <span className={ui.linkIcon} aria-hidden="true">→</span>
+      </Link>
+      {project.github && (
+        <a href={project.github} className={ui.linkArrow} target="_blank" rel="noopener noreferrer">
+          <span className={ui.linkLabel}>GitHub</span>
+          <span className={ui.linkIcon} aria-hidden="true">↗</span>
+        </a>
+      )}
+      {project.demo && (
+        <a href={project.demo} className={ui.linkArrow} target="_blank" rel="noopener noreferrer">
+          <span className={ui.linkLabel}>Demo</span>
+          <span className={ui.linkIcon} aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+  );
+}
+
+export default function ProjectCards({ heading: Heading = 'h3' }) {
+  return (
+    <div className={styles.features}>
+      {projects.map((project, index) => {
+        const href = `/projects/${project.slug}`;
+
+        return (
+          <Reveal key={project.slug} as="article" className={styles.feature}>
+            <Link href={href} className={styles.media}>
+              <Image
+                src={project.image}
+                alt={project.imageAlt}
+                fill
+                sizes="(max-width: 820px) 90vw, (max-width: 1200px) 52vw, 620px"
+                className={styles.image}
+              />
+            </Link>
+
+            <div className={styles.featureText}>
+              <p className={ui.kicker}>
+                <span aria-hidden="true">{String(index + 1).padStart(2, '0')} —</span>
+                {project.category}
+              </p>
+              <Heading className={styles.featureTitle}>
+                <Link href={href}>{project.title}</Link>
+              </Heading>
+              <p className={styles.description}>{project.description}</p>
+              <ProjectTags technologies={project.technologies} label="Teknolojiler" />
+              <ProjectLinks project={project} href={href} label="Projeyi incele" />
+            </div>
+          </Reveal>
+        );
+      })}
+    </div>
+  );
 }

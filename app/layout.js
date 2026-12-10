@@ -1,4 +1,4 @@
-import { Inter } from 'next/font/google';
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
 import { siteUrl } from '@/lib/site';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -8,7 +8,23 @@ import Footer from './components/Footer';
 import '../styles/globals.css';
 import '../styles/admin.css';
 
-const inter = Inter({ subsets: ['latin'] });
+const display = Bricolage_Grotesque({
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+  variable: '--font-display',
+});
+
+const body = Inter({
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+  variable: '--font-body',
+});
+
+const mono = JetBrains_Mono({
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+  variable: '--font-mono',
+});
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
@@ -23,8 +39,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="tr" suppressHydrationWarning>
-      <body className={inter.className}>
+    <html lang="tr" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
+      <body id="top">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -44,4 +60,4 @@ export default function RootLayout({ children }) {
       </body>
     </html>
   );
-} 
+}

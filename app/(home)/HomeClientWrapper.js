@@ -1,117 +1,177 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
-import styles from '../../styles/pages/home.module.css';
-import { motion } from 'framer-motion';
-import { useReducedMotion } from 'framer-motion';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
+import Magnetic from '@/components/motion/Magnetic';
+import Reveal from '@/components/motion/Reveal';
+import SplitText from '@/components/motion/SplitText';
+import { Stagger } from '@/components/motion/Stagger';
+import { useStaticMotion } from '@/components/motion/entrance';
+import Portrait from '@/components/Portrait';
+import PostRow from '@/components/PostRow';
+import postStyles from '@/styles/components/PostRow.module.css';
+import ui from '@/styles/components/ui.module.css';
+import styles from '@/styles/pages/home.module.css';
 
-export default function HomeClientWrapper({ posts, projects }) {
-  const reduceMotion = useReducedMotion();
+const technologies = [
+  'Node.js', 'Express.js', 'REST API', 'MySQL', 'ASP.NET Core MVC', 'C#',
+  'Microsoft SQL Server', 'ESP32-CAM', 'Raspberry Pi', 'GPS', 'LLM akışları', 'Otomasyon',
+];
+
+const glowSpring = { stiffness: 45, damping: 22, mass: 1.2 };
+
+function TechMarquee() {
+  return (
+    <div className={styles.technologyBand} tabIndex={0} role="region" aria-label="Teknolojiler">
+      <div className={styles.marquee}>
+        <div className={styles.marqueeTrack}>
+          {[false, true].map(duplicate => (
+            <ul
+              key={String(duplicate)}
+              className={`${styles.technologies} ${ui.mono}`}
+              role="list"
+              aria-hidden={duplicate || undefined}
+            >
+              {technologies.map(technology => (
+                <li key={technology}>
+                  {technology} <span aria-hidden="true">/</span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Hero() {
+  const reduced = useStaticMotion();
+  const offsetX = useMotionValue(0);
+  const offsetY = useMotionValue(0);
+  const x = useSpring(offsetX, glowSpring);
+  const y = useSpring(offsetY, glowSpring);
+
+  function followPointer(event) {
+    if (reduced || event.pointerType === 'touch' || !matchMedia('(pointer: fine)').matches) return;
+
+    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+    const dx = ((event.clientX - left) / width - 0.5) * 80;
+    const dy = ((event.clientY - top) / height - 0.5) * 80;
+    const limit = Math.max(1, Math.hypot(dx, dy) / 40);
+    offsetX.set(dx / limit);
+    offsetY.set(dy / limit);
+  }
+
+  function resetGlow() {
+    offsetX.set(0);
+    offsetY.set(0);
+  }
 
   return (
-    <div className={styles.container}>
-      {/* Hero Section */}
-      <section className={styles.hero}>
-        <motion.div 
-          className={styles.heroContent}
-          initial={reduceMotion ? false : { opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          <div className={styles.heroText}>
-            <h1 className={styles.heroTitle}>
-              Merhaba, Ben <span className={styles.accent}>Samet</span>
-            </h1>
-            <p className={styles.heroDescription}>
-              Backend ve AI odaklı sistemler geliştiriyorum. Veri akışlarını, otomasyonu ve güvenilir uygulama altyapılarını gerçek problemlerle birleştiriyorum.
-            </p>
-            <div className={styles.heroButtons}>
-              <Link href="/projects" className={`${styles.button} ${styles.primary}`}>
-                Projelerimi İncele
-              </Link>
-              <Link href="/contact" className={`${styles.button} ${styles.secondary}`}>İletişime Geç</Link>
-            </div>
+    <section className={styles.hero} onPointerMove={followPointer} onPointerLeave={resetGlow}>
+      <div className={styles.glowBounds} aria-hidden="true">
+        <motion.div className={styles.glow} style={{ x, y }} />
+      </div>
+      <div className={styles.heroContent}>
+        <p className={ui.kicker}>
+          <span className={`${ui.dot} ${styles.pulse}`} aria-hidden="true" />
+          Backend · AI · DevOps
+        </p>
+        <SplitText className={styles.heroTitle} accentWord="Samet.">Merhaba, ben Samet.</SplitText>
+        <Reveal delay={0.15}>
+          <p className={styles.heroDescription}>
+            Backend ve AI odaklı sistemler geliştiriyorum. Veri akışlarını, otomasyonu ve güvenilir
+            uygulama altyapılarını gerçek problemlerle birleştiriyorum.
+          </p>
+        </Reveal>
+        <Reveal className={styles.heroButtons} delay={0.23}>
+          <Magnetic>
+            <Link href="/projects" className={`${ui.button} ${ui.primary}`}>
+              Projelerimi İncele <span className={ui.linkIcon} aria-hidden="true">→</span>
+            </Link>
+          </Magnetic>
+          <Link href="/contact" className={`${ui.button} ${ui.ghost}`}>İletişime Geç</Link>
+        </Reveal>
+      </div>
+      <TechMarquee />
+    </section>
+  );
+}
+
+function SectionHeading({ id, index, children, href, label }) {
+  return (
+    <div className={styles.sectionHeader}>
+      <div className={styles.sectionHeading}>
+        <span className={ui.kicker} aria-hidden="true">{index}</span>
+        <h2 id={id} className={styles.sectionTitle}>{children}</h2>
+      </div>
+      {href && (
+        <Link href={href} className={ui.linkArrow}>
+          <span className={ui.linkLabel}>{label}</span>
+          <span className={ui.linkIcon} aria-hidden="true">→</span>
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function RecentPosts({ posts }) {
+  if (!posts?.length) {
+    return <p className={styles.noPosts}>Henüz blog yazısı bulunmamaktadır.</p>;
+  }
+
+  return (
+    <Stagger as="ul" className={postStyles.postList} role="list">
+      {posts.map(post => <PostRow key={post.slug} post={post} as="li" heading="h3" />)}
+    </Stagger>
+  );
+}
+
+export default function HomeClientWrapper({ posts, projects }) {
+  return (
+    <div className="container">
+      <Hero />
+
+      <section className={styles.section} aria-labelledby="secilmis-projeler">
+        <SectionHeading id="secilmis-projeler" index="01" href="/projects" label="Tüm projeler">
+          Seçilmiş Projeler
+        </SectionHeading>
+        {projects}
+      </section>
+
+      <section className={styles.section} aria-labelledby="son-yazilar">
+        <SectionHeading id="son-yazilar" index="02" href="/blog" label="Tüm yazılar">
+          Son Blog Yazıları
+        </SectionHeading>
+        <RecentPosts posts={posts} />
+      </section>
+
+      <section className={styles.section} aria-labelledby="hakkimda">
+        <Reveal className={styles.about}>
+          <div className={styles.aboutHeading}>
+            <SectionHeading id="hakkimda" index="03">Hakkımda</SectionHeading>
           </div>
-        </motion.div>
-      </section>
-
-      <section className={styles.blogSection}><div className={styles.sectionHeader}><h2 className={styles.sectionTitle}>Seçilmiş Projeler</h2><Link href="/projects" className={styles.viewAll}>Tüm projeler →</Link></div>{projects}</section>
-
-      {/* Son Blog Yazıları */}
-      <section className={styles.blogSection}>
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Son Blog Yazıları</h2>
-          <Link href="/blog" className={styles.viewAll}>
-            Tümünü Gör
-          </Link>
-        </div>
-        
-        <div className={styles.blogGrid}>
-          {posts && posts.length > 0 ? (
-            posts.map((post, index) => (
-              <motion.article
-                key={post.slug}
-                className={styles.blogCard}
-                initial={reduceMotion ? false : { opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <Link href={`/blog/${post.slug}`} className={styles.blogLink}>
-                  <h3 className={styles.blogTitle}>{post.title}</h3>
-                  <p className={styles.blogMeta}>
-                    <span className={styles.authorName}>{post.author}</span>
-                    <span className={styles.blogDate}>
-                      {post.createdAt 
-                        ? new Date(post.createdAt).toLocaleDateString('tr-TR', {
-                            day: 'numeric',
-                            month: 'long',
-                            year: 'numeric',
-                          })
-                        : 'Tarih bilinmiyor'
-                      }
-                    </span>
-                  </p>
-                  <p className={styles.blogExcerpt}>{post.excerpt}</p>
-                  <span className={styles.readMore}>Devamını Oku</span>
-                </Link>
-              </motion.article>
-            ))
-          ) : (
-            <div className={styles.noPosts}>
-              <p>Henüz blog yazısı bulunmamaktadır.</p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Hakkımda Preview */}
-      <section className={styles.aboutPreview}>
-        <div className={styles.aboutContent}>
+          <Portrait src="/assets/images/me6.png" alt="Samet Anaz" className={styles.aboutPortrait} />
           <div className={styles.aboutText}>
-            <h2 className={styles.aboutTitle}>Hakkımda</h2>
-            <p className={styles.aboutDescription}>
+            <p>
               Backend ve AI odaklı sistemler geliştiren bir bilgisayar mühendisliği öğrencisiyim.
               Ölçeklenebilir web uygulamaları, otomasyon sistemleri, veri odaklı çözümler,
               sunucu kurulumu ve yönetimi üzerine çalışıyorum. Ayrıca DevOps alanına ilgi duyuyor,
               sistemlerin geliştirme ve operasyon süreçlerini birlikte ele almayı seviyorum.
             </p>
-            <Link href="/about" className={`${styles.button} ${styles.secondary}`}>
-              Daha Fazla Bilgi
-            </Link>
+            <Link href="/about" className={`${ui.button} ${ui.ghost}`}>Daha Fazla Bilgi</Link>
           </div>
-          
-          <div className={styles.aboutImage}>
-            <Image
-              src="/assets/images/me6.png"
-              alt="Samet Anaz"
-              width={400}
-              height={400}
-              className={styles.profileImage}
-              priority
-            />
-          </div>
-        </div>
+        </Reveal>
+      </section>
+
+      <section className={`${styles.section} ${styles.closing}`} aria-labelledby="konusalim">
+        <Reveal>
+          <h2 id="konusalim">Bir fikrin mi var? Konuşalım.</h2>
+          <Link href="/contact" className={`${ui.button} ${ui.primary}`}>
+            İletişime Geç <span className={ui.linkIcon} aria-hidden="true">→</span>
+          </Link>
+        </Reveal>
       </section>
     </div>
   );

@@ -172,6 +172,12 @@ const CustomMarkdown = ({ content }) => {
       <blockquote className={styles.blockquote} {...props} />
     ),
 
+    table: ({ node, ...props }) => (
+      <div className={styles.tableScroll} role="region" aria-label="Tablo" tabIndex={0}>
+        <table {...props} />
+      </div>
+    ),
+
     // Blok düzeni pre içinde kalır; code tek başına satır içi kodu gösterir.
     pre: CodeBlock,
     code: ({ node, isBlock = false, className, children, ...props }) => (

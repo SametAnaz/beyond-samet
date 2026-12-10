@@ -1,7 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import styles from '../../styles/pages/contact.module.css';
+import PageHeader from '@/components/PageHeader';
+import styles from '@/styles/pages/contact.module.css';
+import ui from '@/styles/components/ui.module.css';
+
+const channels = [
+  { label: 'E-posta', href: 'mailto:sametanaz.tr@gmail.com', text: 'sametanaz.tr@gmail.com' },
+  { label: 'GitHub', href: 'https://github.com/SametAnaz', text: 'github.com/SametAnaz', external: true },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/samet-anaz-995349291/', text: 'linkedin.com/in/samet-anaz', external: true },
+];
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -70,59 +78,41 @@ export default function ContactPage() {
   };
   
   return (
-    <div className={styles.container}>
-      <h1 className={styles.title}>İletişim</h1>
-      <p className={styles.description}>
-        Proje teklifleri, iş birliği fırsatları veya herhangi bir soru için benimle iletişime geçebilirsiniz.
-      </p>
+    <div className={`container ${ui.pageStart} ${ui.pageEnd}`}>
+      <PageHeader
+        kicker="İletişim"
+        title="İletişime geç"
+        intro="Proje teklifleri, iş birliği fırsatları veya herhangi bir soru için benimle iletişime geçebilirsiniz."
+      />
+      <hr className={ui.rule} />
       
       <div className={styles.contactGrid}>
-        <div className={styles.contactInfo}>
+        <section>
           <h2 className={styles.sectionTitle}>İletişim Bilgileri</h2>
-          <ul className={styles.contactList}>
-            <li className={styles.contactItem}>
-              <span className={styles.contactIcon}>✉️</span>
-              <a href="mailto:sametanaz.tr@gmail.com" className={styles.contactLink}>
-                sametanaz.tr@gmail.com
-              </a>
-            </li>
-            <li className={styles.contactItem}>
-              <span className={styles.contactIcon}>🌐</span>
-              <a 
-                href="https://github.com/SametAnaz" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className={styles.contactLink}
-              >
-                github.com/SametAnaz
-              </a>
-            </li>
-            <li className={styles.contactItem}>
-              <span className={styles.contactIcon}>👨‍💼</span>
-              <a 
-                href="https://www.linkedin.com/in/samet-anaz-995349291/" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className={styles.contactLink}
-              >
-                linkedin.com/in/samet-anaz
-              </a>
-            </li>
+          <ul className={styles.contactList} role="list">
+            {channels.map(({ label, href, text, external }) => (
+              <li key={href} className={styles.contactItem}>
+                <span className={ui.mono}>{label}</span>
+                <a
+                  href={href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                  className={`${ui.linkArrow} ${styles.contactLink}`}
+                >
+                  <span className={ui.linkLabel}>{text}</span>
+                  <span className={ui.linkIcon} aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
           </ul>
-        </div>
+        </section>
         
-        <div className={styles.contactForm}>
+        <section>
           <h2 className={styles.sectionTitle}>Mesaj Gönder</h2>
           
-          {formStatus.submitted && (
-            <div className={`${styles.alert} ${formStatus.success ? styles.success : styles.error}`}>
-              {formStatus.message}
-            </div>
-          )}
-          
-          <form onSubmit={handleSubmit}>
-            <div className={styles.formGroup}>
-              <label htmlFor="name" className={styles.label}>İsim</label>
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <div className={ui.field}>
+              <label htmlFor="name" className={ui.mono}>İsim</label>
               <input
                 type="text"
                 id="name"
@@ -130,13 +120,13 @@ export default function ContactPage() {
                 value={formData.name}
                 onChange={handleChange}
                 required
-                className={styles.input}
+                className={ui.input}
                 placeholder="Adınız Soyadınız"
               />
             </div>
             
-            <div className={styles.formGroup}>
-              <label htmlFor="email" className={styles.label}>E-posta</label>
+            <div className={ui.field}>
+              <label htmlFor="email" className={ui.mono}>E-posta</label>
               <input
                 type="email"
                 id="email"
@@ -144,13 +134,13 @@ export default function ContactPage() {
                 value={formData.email}
                 onChange={handleChange}
                 required
-                className={styles.input}
+                className={ui.input}
                 placeholder="ornek@mail.com"
               />
             </div>
             
-            <div className={styles.formGroup}>
-              <label htmlFor="subject" className={styles.label}>Konu</label>
+            <div className={ui.field}>
+              <label htmlFor="subject" className={ui.mono}>Konu</label>
               <input
                 type="text"
                 id="subject"
@@ -158,35 +148,51 @@ export default function ContactPage() {
                 value={formData.subject}
                 onChange={handleChange}
                 required
-                className={styles.input}
+                className={ui.input}
                 placeholder="Mesajınızın konusu"
               />
             </div>
             
-            <div className={styles.formGroup}>
-              <label htmlFor="message" className={styles.label}>Mesaj</label>
+            <div className={ui.field}>
+              <label htmlFor="message" className={ui.mono}>Mesaj</label>
               <textarea
                 id="message"
                 name="message"
                 value={formData.message}
                 onChange={handleChange}
                 required
-                className={styles.textarea}
+                className={`${ui.input} ${ui.textarea}`}
                 placeholder="Mesajınızı buraya yazın..."
                 rows={5}
               />
             </div>
             
-            <button
-              type="submit"
-              className={styles.submitButton}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Gönderiliyor...' : 'Gönder'}
-            </button>
+            <div>
+              <div role="status" aria-live="polite" className={styles.message}>
+                {formStatus.submitted && (
+                  <p className={`${ui.status} ${formStatus.success ? ui.success : ui.error}`}>
+                    {formStatus.message}
+                  </p>
+                )}
+              </div>
+              <button
+                type="submit"
+                className={`${ui.button} ${ui.primary} ${styles.submitButton}`}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    Gönderiliyor…
+                    <span className={styles.loadingDots} aria-hidden="true"><i /><i /><i /></span>
+                  </>
+                ) : (
+                  <>Gönder <span className={ui.linkIcon} aria-hidden="true">→</span></>
+                )}
+              </button>
+            </div>
           </form>
-        </div>
+        </section>
       </div>
     </div>
   );
-} 
+}

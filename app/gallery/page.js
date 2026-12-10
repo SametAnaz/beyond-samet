@@ -1,6 +1,8 @@
 import { getAllGalleryImages } from '@/lib/mysql-gallery';
-import styles from '../../styles/pages/gallery.module.css';
 import GalleryClient from './components/GalleryClient';
+import PageHeader from '@/components/PageHeader';
+import styles from '@/styles/pages/gallery.module.css';
+import ui from '@/styles/components/ui.module.css';
 
 export const metadata = {
   title: 'Galeri',
@@ -17,29 +19,22 @@ export const dynamic = 'force-dynamic';
 
 export default async function GalleryPage() {
   const images = await getGalleryImages();
-  
+
   return (
-    <div className={styles.container}>
-      <header className={styles.header}>
-        <p className={styles.kicker}>Beyond Samet</p>
-        <h1 className={styles.title}>Galeri</h1>
-        <p className={styles.description}>
-          Projelerim ve katıldığım etkinliklerden kareler
-        </p>
-        <div className={styles.headerMeta}>
-          <span className={styles.metaPill}>{images.length} görsel</span>
-          <span className={styles.metaPill}>Arşiv</span>
-        </div>
-      </header>
-      
+    <div className={`container ${ui.pageStart} ${ui.pageEnd}`}>
+      <PageHeader kicker="Fotoğraflar" title="Galeri" intro="Projelerim ve katıldığım etkinliklerden kareler">
+        <p className={ui.mono}>{images.length} görsel</p>
+      </PageHeader>
+      <hr className={ui.rule} />
+
       {images.length === 0 ? (
-        <div className={styles.emptyState}>
+        <section className={styles.emptyState}>
           <h2>Henüz görsel yüklenmemiş</h2>
           <p>Yeni fotoğraflar eklendiğinde burada görüntülenecek.</p>
-        </div>
+        </section>
       ) : (
         <GalleryClient images={images} />
       )}
     </div>
   );
-} 
+}
