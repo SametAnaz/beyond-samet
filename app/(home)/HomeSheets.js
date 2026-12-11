@@ -33,15 +33,15 @@ export default function HomeSheets({ posts, totalPosts, projects }) {
         <ProjectTags technologies={technologies} label="Teknolojiler" />
         <span className={ui.mono}>{technologies.length} ADET</span>
       </div>
+      <SiteList no="02" />
       <Sheet
-        no="02"
+        no="03"
         title="Seçilmiş Projeler"
         meta={catalog.length + ' ADET'}
         action={{ href: '/projects', label: 'Tüm projeler' }}
       >
         {projects}
       </Sheet>
-      <SiteList no="03" />
       <Sheet no="04" title="Son Yazılar" action={{ href: '/blog', label: 'Tüm yazılar' }}>
         <RevisionHeader />
         {posts?.length ? (

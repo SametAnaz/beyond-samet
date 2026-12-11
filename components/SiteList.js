@@ -8,7 +8,7 @@ import styles from '@/styles/components/SiteList.module.css';
 
 export default function SiteList({ no }) {
   return (
-    <Sheet no={no} title="Yayındaki Siteler" meta={sites.length + ' ADET'}>
+    <Sheet no={no} title="Geliştirdiğim Siteler" meta={sites.length + ' ADET'}>
       <div className={`${revision.columns} ${styles.columns} ${revision.header} ${ui.label}`} aria-hidden="true">
         <span>NO</span>
         <span>SİTE</span>
