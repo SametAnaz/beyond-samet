@@ -2,6 +2,7 @@ import { Sheet, Button } from '@/components/Drafting';
 import { projects as catalog } from '@/lib/projects';
 import { ProjectTags } from '@/components/ProjectCards';
 import Portrait from '@/components/Portrait';
+import SiteList from '@/components/SiteList';
 import PostRow, { RevisionHeader } from '@/components/PostRow';
 import { Stagger } from '@/components/motion/Stagger';
 import HomeHero from './HomeHero';
@@ -40,7 +41,8 @@ export default function HomeSheets({ posts, totalPosts, projects }) {
       >
         {projects}
       </Sheet>
-      <Sheet no="03" title="Son Yazılar" action={{ href: '/blog', label: 'Tüm yazılar' }}>
+      <SiteList no="03" />
+      <Sheet no="04" title="Son Yazılar" action={{ href: '/blog', label: 'Tüm yazılar' }}>
         <RevisionHeader />
         {posts?.length ? (
           <Stagger as="ul" role="list" className={styles.posts}>
@@ -58,7 +60,7 @@ export default function HomeSheets({ posts, totalPosts, projects }) {
           <p className={styles.empty}>Henüz yazı yok.</p>
         )}
       </Sheet>
-      <Sheet no="04" title="Hakkımda">
+      <Sheet no="05" title="Hakkımda">
         <div className={styles.about}>
           <Portrait src="/assets/images/me6.png" alt="Samet Anaz" />
           <div>

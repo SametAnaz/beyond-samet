@@ -1,5 +1,6 @@
 import { projects } from '@/lib/projects';
 import ProjectCards from '@/components/ProjectCards';
+import SiteList from '@/components/SiteList';
 import PageHeader from '@/components/PageHeader';
 import styles from '@/styles/pages/projects.module.css';
 import ui from '@/styles/components/ui.module.css';
@@ -18,6 +19,7 @@ export default function ProjectsPage() {
       </PageHeader>
       <hr className={ui.rule} />
       <ProjectCards heading="h2" />
+      <SiteList no="02" />
     </section>
   );
 }
