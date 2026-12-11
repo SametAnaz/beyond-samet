@@ -4,7 +4,7 @@ import { ProjectTags } from '@/components/ProjectCards';
 import Portrait from '@/components/Portrait';
 import PostRow, { RevisionHeader } from '@/components/PostRow';
 import { Stagger } from '@/components/motion/Stagger';
-import TitleDrawing from './TitleDrawing';
+import HomeHero from './HomeHero';
 import ui from '@/styles/components/ui.module.css';
 import styles from '@/styles/pages/home.module.css';
 
@@ -26,11 +26,11 @@ const technologies = [
 export default function HomeSheets({ posts, totalPosts, projects }) {
   return (
     <div className="container">
-      <TitleDrawing />
+      <HomeHero />
       <div className={styles.materials}>
-        <strong className={ui.label}>Malzeme listesi</strong>
+        <strong className={ui.label}>TEKNOLOJİLER</strong>
         <ProjectTags technologies={technologies} label="Teknolojiler" />
-        <span className={ui.mono}>{technologies.length} KALEM</span>
+        <span className={ui.mono}>{technologies.length} ADET</span>
       </div>
       <Sheet
         no="02"

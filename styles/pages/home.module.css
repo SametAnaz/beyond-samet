@@ -1,12 +1,5 @@
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: clamp(1.5rem, 4vw, 4rem);
-  align-items: center;
-  padding-block: clamp(2.5rem, 6vw, 5rem);
-}
-.heroCopy {
-  min-width: 0;
+  padding-block: clamp(2.5rem, 5vw, 4rem);
 }
 .measured {
   width: fit-content;
@@ -24,96 +17,6 @@
   max-width: 52ch;
   font-size: 1.0625rem;
   line-height: 1.7;
-}
-.drawing {
-  padding: 0.8rem;
-  color: var(--ink);
-  cursor: crosshair;
-}
-.drawing figcaption,
-.readout {
-  padding: 0.5rem;
-  border-bottom: 1px solid var(--line);
-}
-.drawing svg {
-  display: block;
-  width: 100%;
-}
-.node,
-.connector {
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-dasharray: 1;
-}
-.node {
-  fill: var(--paper-raised);
-  animation: draw 650ms var(--ease) var(--delay) backwards;
-}
-.connector {
-  fill: none;
-  animation: draw 800ms var(--ease) 800ms backwards;
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.nodeLabel {
-  fill: currentColor;
-  font:
-    600 20px var(--font-display),
-    sans-serif;
-}
-.wireLabels {
-  fill: var(--ink-muted);
-  font:
-    14px var(--font-mono),
-    monospace;
-}
-.packetX,
-.packetY {
-  fill: var(--mark);
-}
-.packetX {
-  animation: moveX 7s linear 1.6s infinite;
-}
-.packetY {
-  animation: moveY 6s linear 1.6s infinite;
-}
-@keyframes moveX {
-  85%,
-  100% {
-    transform: translateX(73px);
-  }
-}
-@keyframes moveY {
-  85%,
-  100% {
-    transform: translateY(36px);
-  }
-}
-.readout {
-  text-align: right;
-  border-top: 1px solid var(--line);
-  border-bottom: 0;
-  font:
-    0.75rem var(--font-mono),
-    monospace;
-  white-space: pre;
-}
-.readout span:first-child {
-  display: none;
-}
-@media (pointer: fine) {
-  .readout span:first-child {
-    display: inline;
-  }
-  .readout span:last-child {
-    display: none;
-  }
 }
 .materials,
 .closing {
@@ -155,16 +58,6 @@
 .closing h2 {
   margin: 0;
   font-size: var(--type-section);
-}
-@media (max-width: 850px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
-  .drawing {
-    width: 100%;
-    max-width: 32rem;
-    justify-self: center;
-  }
 }
 @media (max-width: 650px) {
   .materials {
