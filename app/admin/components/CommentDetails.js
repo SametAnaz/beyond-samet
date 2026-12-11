@@ -31,11 +31,11 @@ export default function CommentDetails({ comment, onClose }) {
   };
 
   return (
-    <div className={styles.overlay}>
+    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Yorum Detayları">
       <div className={styles.modal}>
         <div className={styles.header}>
           <h2>Yorum Detayları</h2>
-          <button className={styles.closeButton} onClick={onClose}>&times;</button>
+          <button type="button" className={styles.closeButton} onClick={onClose}>Kapat</button>
         </div>
         
         <div className={styles.content}>
@@ -97,7 +97,7 @@ export default function CommentDetails({ comment, onClose }) {
           </div>
           
           <div className={styles.section}>
-            <button className={styles.expandButton} onClick={toggleExpand}>
+            <button type="button" className={styles.expandButton} onClick={toggleExpand} aria-expanded={expanded}>
               {expanded ? 'Teknik Detayları Gizle' : 'Teknik Detayları Göster'}
             </button>
             

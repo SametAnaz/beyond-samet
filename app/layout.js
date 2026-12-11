@@ -5,6 +5,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { ThemeProvider } from 'next-themes';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import PublicOnly from './components/PublicOnly';
 import '../styles/globals.css';
 import '../styles/admin.css';
 
@@ -52,11 +53,15 @@ export default function RootLayout({ children }) {
           enableColorScheme={true}
         >
           <div className="layout">
-            <Navbar />
+            <PublicOnly>
+              <Navbar />
+            </PublicOnly>
             <main className="main-content">
               {children}
             </main>
-            <Footer />
+            <PublicOnly>
+              <Footer />
+            </PublicOnly>
           </div>
           <Analytics />
           <SpeedInsights />

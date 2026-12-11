@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import AdminLayoutWrapper from '../components/AdminLayoutWrapper';
 
 export default function AdminPosts() {
   const [posts, setPosts] = useState([]);
@@ -9,7 +10,6 @@ export default function AdminPosts() {
   const [pagination, setPagination] = useState({ totalPosts: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useState({ show: false, type: '', message: '' });
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const fetchPostsDirectly = useCallback(async () => {
     try {
@@ -95,168 +95,108 @@ export default function AdminPosts() {
     }
   };
 
-  const toggleSidebar = () => {
-    setSidebarOpen(!sidebarOpen);
-  };
-
   return (
-    <div className="admin-layout">
-      <div className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
-        <div className="admin-brand">
-          <div className="admin-brand-logo">
-            <div className="admin-brand-icon">B</div>
-            <h1>Beyond Admin</h1>
-          </div>
-          <button className="admin-mobile-toggle" onClick={toggleSidebar}>
-            {sidebarOpen ? '✕' : '☰'}
+    <AdminLayoutWrapper
+      title="Blog Yazıları"
+      description="Tüm blog yazılarınızı burada yönetin"
+      actions={
+        <>
+          <Link href="/admin/posts/new" className="admin-btn btn-primary">
+            Yeni Yazı
+          </Link>
+          <button type="button" className="admin-btn btn-secondary" onClick={fetchPostsDirectly}>
+            Yenile
           </button>
+        </>
+      }
+    >
+      {alert.show && (
+        <div className={`alert ${alert.type === 'success' ? 'alert-success' : 'alert-error'}`} role={alert.type === 'success' ? 'status' : 'alert'}>
+          {alert.message}
         </div>
-        <ul className="admin-nav">
-          <li className="admin-nav-section">Ana Menü</li>
-          <li>
-            <Link href="/admin">
-              <span className="admin-nav-icon">📊</span>
-              Dashboard
-            </Link>
-          </li>
-          <li>
-            <Link href="/admin/posts" className="active">
-              <span className="admin-nav-icon">📝</span>
-              Blog Yazıları
-            </Link>
-          </li>
-          <li>
-            <Link href="/admin/comments">
-              <span className="admin-nav-icon">💬</span>
-              Yorumlar
-            </Link>
-          </li>
-          <li>
-            <Link href="/admin/gallery">
-              <span className="admin-nav-icon">🖼️</span>
-              Galeri
-            </Link>
-          </li>
-        </ul>
-      </div>
+      )}
 
-      <div className="admin-content">
-        <div className="admin-header">
-          <div className="admin-title">
-            <h1>Blog Yazıları</h1>
-            <p>Tüm blog yazılarınızı burada yönetin</p>
+      {loading ? (
+        <p className="admin-loading" role="status">Blog yazıları yükleniyor…</p>
+      ) : (
+        <section className="admin-section">
+          <div className="admin-section-head">
+            <h2>Tüm yazılar</h2>
+            <span className="admin-count">{pagination.totalPosts} yazı</span>
           </div>
-          <div className="admin-actions">
-            <Link href="/admin/posts/new" className="admin-btn btn-primary">
-              <span>+</span> Yeni Yazı
-            </Link>
-            <button className="admin-btn btn-secondary" onClick={fetchPostsDirectly}>
-              <span>🔄</span> Yenile
-            </button>
-          </div>
-        </div>
 
-        {alert.show && (
-          <div className={`alert ${alert.type === 'success' ? 'alert-success' : 'alert-error'}`}>
-            <span>{alert.type === 'success' ? '✅' : '❌'}</span>
-            {alert.message}
-          </div>
-        )}
-
-        {loading ? (
-          <div className="loading">
-            <div className="loading-spinner"></div>
-            <div className="loading-text">Blog yazıları yükleniyor...</div>
-          </div>
-        ) : (
-          <div className="admin-card">
-            <div className="admin-card-header">
-              <div className="admin-card-title">Tüm Blog Yazıları</div>
-              <div>{pagination.totalPosts} yazı bulundu</div>
+          {posts.length === 0 ? (
+            <div className="admin-empty">
+              <p>Henüz blog yazısı bulunmamaktadır.</p>
+              <Link href="/admin/posts/new" className="admin-btn btn-primary">
+                Yeni Yazı Oluştur
+              </Link>
             </div>
-
+          ) : (
             <div className="admin-table-container">
               <table className="admin-table">
                 <thead>
                   <tr>
                     <th>Başlık</th>
-                    <th className="hide-mobile">Yazar</th>
-                    <th className="hide-mobile">Slug</th>
-                    <th className="hide-mobile">Tarih</th>
-                    <th className="hide-mobile">Durum</th>
-                    <th>İşlemler</th>
+                    <th className="col-wide">Yazar</th>
+                    <th className="col-wide">Slug</th>
+                    <th className="col-wide">Tarih</th>
+                    <th className="col-wide">Durum</th>
+                    <th><span className="sr-only">İşlemler</span></th>
                   </tr>
                 </thead>
                 <tbody>
-                  {posts.length === 0 ? (
-                    <tr>
-                      <td colSpan="6" style={{ textAlign: 'center', padding: '2rem' }}>
-                        <div className="flex-col flex-center gap-2">
-                          <span style={{ fontSize: '1.5rem' }}>📝</span>
-                          <div>Henüz blog yazısı bulunmamaktadır.</div>
-                          <Link href="/admin/posts/new" className="admin-btn btn-primary btn-sm mt-4">
-                            Yeni Yazı Oluştur
+                  {posts.map(post => (
+                    <tr key={post.id || post.slug}>
+                      <td>
+                        <span className="row-title">{post.title}</span>
+                        <span className="row-meta mobile-only">
+                          {post.author} · {post.formattedDate} · {post.published ? 'Yayında' : 'Taslak'}
+                        </span>
+                      </td>
+                      <td className="col-wide">{post.author}</td>
+                      <td className="col-wide cell-mono cell-clip">{post.slug || post.id}</td>
+                      <td className="col-wide cell-mono">{post.formattedDate}</td>
+                      <td className="col-wide">
+                        <span className={`status-tag${post.published ? '' : ' is-pending'}`}>{post.published ? 'Yayında' : 'Taslak'}</span>
+                      </td>
+                      <td>
+                        <div className="row-actions">
+                          <Link
+                            href={`/admin/posts/edit/${post.id || post.slug}`}
+                            className="admin-action"
+                          >
+                            Düzenle
                           </Link>
+                          {Boolean(post.published) && <Link
+                            href={`/blog/${post.slug || post.id}`}
+                            target="_blank"
+                            className="admin-action"
+                          >
+                            Görüntüle
+                          </Link>}
+                          <button
+                            type="button"
+                            className="admin-action is-danger"
+                            onClick={() => handleDelete(post.id || post.slug)}
+                          >
+                            Sil
+                          </button>
                         </div>
                       </td>
                     </tr>
-                  ) : (
-                    posts.map(post => (
-                      <tr key={post.id || post.slug}>
-                        <td className="truncate">
-                          <div className="mobile-row-info">
-                            <span className="mobile-title">{post.title}</span>
-                            <span className="mobile-meta show-mobile">
-                              {post.author} &bull; {post.formattedDate}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="hide-mobile">{post.author}</td>
-                        <td className="truncate hide-mobile">{post.slug || post.id}</td>
-                        <td className="hide-mobile">{post.formattedDate}</td>
-                        <td className="hide-mobile">
-                          <span className={post.published ? "status-published" : "status-draft"}>{post.published ? "Yayında" : "Taslak"}</span>
-                        </td>
-                        <td>
-                          <div className="flex-center gap-2 mobile-actions">
-                            <Link
-                              href={`/admin/posts/edit/${post.id || post.slug}`}
-                              className="admin-btn btn-primary btn-sm"
-                            >
-                              <span className="btn-icon">✏️</span>
-                              <span className="btn-text hide-mobile">Düzenle</span>
-                            </Link>
-                            {Boolean(post.published) && <Link
-                              href={`/blog/${post.slug || post.id}`}
-                              target="_blank"
-                              className="admin-btn btn-secondary btn-sm"
-                            >
-                              <span className="btn-icon">👁️</span>
-                              <span className="btn-text hide-mobile">Görüntüle</span>
-                            </Link>}
-                            <button
-                              className="admin-btn btn-danger btn-sm"
-                              onClick={() => handleDelete(post.id || post.slug)}
-                            >
-                              <span className="btn-icon">🗑️</span>
-                              <span className="btn-text hide-mobile">Sil</span>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
+                  ))}
                 </tbody>
               </table>
             </div>
-            <nav className="admin-actions" aria-label="Yazı sayfaları">
-              <button className="admin-btn btn-secondary" disabled={!pagination.hasPrevious} onClick={() => setPage(Math.max(1, pagination.currentPage - 1))}>Önceki</button>
-              <span>{pagination.currentPage || 1} / {pagination.totalPages || 1}</span>
-              <button className="admin-btn btn-secondary" disabled={!pagination.hasNext} onClick={() => setPage(pagination.currentPage + 1)}>Sonraki</button>
-            </nav>
-          </div>
-        )}
-      </div>
-    </div>
+          )}
+          <nav className="admin-pager" aria-label="Yazı sayfaları">
+            <button type="button" className="admin-btn btn-secondary" disabled={!pagination.hasPrevious} onClick={() => setPage(Math.max(1, pagination.currentPage - 1))}>Önceki</button>
+            <span>{pagination.currentPage || 1} / {pagination.totalPages || 1}</span>
+            <button type="button" className="admin-btn btn-secondary" disabled={!pagination.hasNext} onClick={() => setPage(pagination.currentPage + 1)}>Sonraki</button>
+          </nav>
+        </section>
+      )}
+    </AdminLayoutWrapper>
   );
 }

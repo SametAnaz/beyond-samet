@@ -99,9 +99,9 @@ export default function LoginPage() {
   return (
     <div className={styles.loginContainer}>
       <div className={styles.loginForm}>
-        <h1 className={styles.title}>Admin Girişi</h1>
+        <h1 className={styles.title}>Yönetim Girişi</h1>
         
-        {error && <div className={styles.errorMessage}>{error}</div>}
+        {error && <div className={styles.errorMessage} role="alert">{error}</div>}
         
         <form onSubmit={handleSubmit}>
           <div className={styles.formGroup}>

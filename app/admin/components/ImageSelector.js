@@ -139,11 +139,11 @@ export default function ImageSelector({ isOpen, onClose, onSelect }) {
   const previewPresentation = getPreviewPresentation();
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div className={styles.overlay} onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="image-selector-title">
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
-          <h3>📷 Resim Seç</h3>
-          <button onClick={onClose} className={styles.closeBtn}>×</button>
+          <h3 id="image-selector-title">Resim Seç</h3>
+          <button type="button" onClick={onClose} className={styles.closeBtn}>Kapat</button>
         </div>
         
         <div className={styles.content}>
@@ -202,9 +202,10 @@ export default function ImageSelector({ isOpen, onClose, onSelect }) {
                     </div>
 
                     <div className={styles.fieldGroup}>
-                      <label>Alt Metin</label>
+                      <label htmlFor="image-alt">Alt Metin</label>
                       <input
                         type="text"
+                        id="image-alt"
                         value={settings.alt}
                         onChange={(e) => setSettings(prev => ({ ...prev, alt: e.target.value }))}
                         placeholder="Görsel için açıklayıcı alt metin"
@@ -212,8 +213,9 @@ export default function ImageSelector({ isOpen, onClose, onSelect }) {
                     </div>
 
                     <div className={styles.fieldGroup}>
-                      <label>Caption</label>
+                      <label htmlFor="image-caption">Caption</label>
                       <textarea
+                        id="image-caption"
                         value={settings.caption}
                         onChange={(e) => setSettings(prev => ({ ...prev, caption: e.target.value }))}
                         rows={3}
@@ -223,8 +225,9 @@ export default function ImageSelector({ isOpen, onClose, onSelect }) {
 
                     <div className={styles.inlineFields}>
                       <div className={styles.fieldGroup}>
-                        <label>Konum</label>
+                        <label htmlFor="image-align">Konum</label>
                         <select
+                          id="image-align"
                           value={settings.align}
                           onChange={(e) => setSettings(prev => ({ ...prev, align: e.target.value }))}
                         >
@@ -237,8 +240,9 @@ export default function ImageSelector({ isOpen, onClose, onSelect }) {
                       </div>
 
                       <div className={styles.fieldGroup}>
-                        <label>Genişlik birimi</label>
+                        <label htmlFor="image-unit">Genişlik birimi</label>
                         <select
+                          id="image-unit"
                           value={settings.widthUnit}
                           onChange={(e) => setSettings(prev => ({ ...prev, widthUnit: e.target.value }))}
                         >
@@ -252,12 +256,13 @@ export default function ImageSelector({ isOpen, onClose, onSelect }) {
                     </div>
 
                     <div className={styles.fieldGroup}>
-                      <label>Genişlik değeri</label>
+                      <label htmlFor="image-width">Genişlik değeri</label>
                       <input
                         type="number"
                         min="1"
                         max={settings.widthUnit === '%' ? '100' : '2000'}
                         step={settings.widthUnit === '%' ? '1' : '10'}
+                        id="image-width"
                         value={settings.widthValue}
                         onChange={(e) => setSettings(prev => ({ ...prev, widthValue: e.target.value }))}
                         placeholder={settings.widthUnit === '%' ? 'ör. 75' : 'ör. 720'}
@@ -290,9 +295,9 @@ export default function ImageSelector({ isOpen, onClose, onSelect }) {
             target="_blank" 
             className={styles.manageLink}
           >
-            📁 Resimleri Yönet
+            Resimleri Yönet ↗
           </a>
-          <button onClick={onClose} className={styles.cancelBtn}>
+          <button type="button" onClick={onClose} className={styles.cancelBtn}>
             İptal
           </button>
         </div>

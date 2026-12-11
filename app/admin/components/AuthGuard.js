@@ -1,6 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+
+const LogoutContext = createContext(null);
+export const useAdminLogout = () => useContext(LogoutContext);
 
 export default function AuthGuard({ children }) {
   const [status, setStatus] = useState('loading');
@@ -23,7 +26,7 @@ export default function AuthGuard({ children }) {
     router.replace('/admin/login');
     router.refresh();
   };
-  if (status === 'error') return <p role="alert">Oturum kontrol edilemedi. Lütfen sayfayı yenileyin.</p>;
-  if (status !== 'authenticated') return <p role="status">Oturum kontrol ediliyor…</p>;
-  return <div className="admin-container"><div className="admin-header"><button onClick={logout} className="admin-btn btn-secondary">Çıkış Yap</button></div>{children}</div>;
+  if (status === 'error') return <p role="alert" className="admin-status">Oturum kontrol edilemedi. Lütfen sayfayı yenileyin.</p>;
+  if (status !== 'authenticated') return <p role="status" className="admin-status">Oturum kontrol ediliyor…</p>;
+  return <LogoutContext.Provider value={logout}>{children}</LogoutContext.Provider>;
 }
